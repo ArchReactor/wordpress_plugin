@@ -19,7 +19,7 @@ class ArchReactorRosterManager {
         add_action('wp_ajax_archreactor_roster_newmem', [__CLASS__, 'newmem_json']);
         add_action('wp_ajax_archreactor_roster_rfid', [__CLASS__, 'rfid_json']);
         add_action('wp_enqueue_scripts', function() {
-            wp_enqueue_script('archreactor-roster', plugins_url('js/roster.js', __FILE__), ['jquery'], '1.0', true);
+            wp_enqueue_script('archreactor-roster', plugins_url('js/roster.js', __FILE__), ['jquery'], '1.1', true);
             wp_enqueue_script( 'datatables-js', '//cdn.datatables.net/2.3.7/js/dataTables.min.js', array( 'jquery' ) );
             wp_enqueue_style( 'datatables-style', '//cdn.datatables.net/2.3.7/css/dataTables.dataTables.min.css' );
     
@@ -132,8 +132,8 @@ class ArchReactorRosterManager {
         $contacts = array_map(function($row) {
             return [
                 'id' => $row['id'],
-                'display_name' => $row['display_name'],
-                'sort_name' => $row['sort_name'],
+                'display_name' => $row['display_name'] . ' (' . $row['id'] . ')',
+                'sort_name' => $row['sort_name'] . ' (' . $row['id'] . ')',
                 'good_standing' => $row['Volunteer.Volunteer_Hour_Good_Standing'] ? "Yes" : "No",
                 'membership_agreement' => $row['File_Uploads.Membership_Agreement_Initials'],
                 'liability_waiver' => $row['File_Uploads.Liability_Waiver_Initials'],
@@ -255,8 +255,8 @@ class ArchReactorRosterManager {
         $contacts = array_map(function($row) {
             return [
                 'id' => $row['id'],
-                'display_name' => $row['display_name'],
-                'sort_name' => $row['sort_name'],
+                'display_name' => $row['display_name'] . ' (' . $row['id'] . ')',
+                'sort_name' => $row['sort_name'] . ' (' . $row['id'] . ')',
                 'membership_agreement' => $row['File_Uploads.Membership_Agreement_Initials'],
                 'liability_waiver' => $row['File_Uploads.Liability_Waiver_Initials'],
                 'email' => $row['email_primary.email'],
@@ -316,8 +316,8 @@ class ArchReactorRosterManager {
         $contacts = array_map(function($row) {
             return [
                 'id' => $row['id'],
-                'display_name' => $row['display_name'],
-                'sort_name' => $row['sort_name'],
+                'display_name' => $row['display_name'] . ' (' . $row['id'] . ')',
+                'sort_name' => $row['sort_name'] . ' (' . $row['id'] . ')',
                 'membership_agreement' => $row['File_Uploads.Membership_Agreement_Initials'],
                 'liability_waiver' => $row['File_Uploads.Liability_Waiver_Initials'],
                 'email' => $row['email_primary.email'],
@@ -390,8 +390,8 @@ class ArchReactorRosterManager {
                         }
                         $contacts[] = [
                             'id' => $newmem_members[$n]['id'],
-                            'display_name' => $newmem_members[$n]['display_name'],
-                            'sort_name' => $newmem_members[$n]['sort_name'],
+                            'display_name' => $newmem_members[$n]['display_name'] . ' (' . $newmem_members[$n]['id'] . ')',
+                            'sort_name' => $newmem_members[$n]['sort_name'] . ' (' . $newmem_members[$n]['id'] . ')',
                             'membership_agreement' => $newmem_members[$n]['File_Uploads.Membership_Agreement_Initials'],
                             'liability_waiver' => $newmem_members[$n]['File_Uploads.Liability_Waiver_Initials'],
                             'email' => $newmem_members[$n]['email_primary.email'],

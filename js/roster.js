@@ -176,20 +176,22 @@ jQuery(document).ready(function($) {
     });
 
 
-    var hash = window.location.hash;
-    if (hash) {
-        activateTabByHash(hash);
-    } else {
-        archreactor_roster_active(); // Load active members by default if no hash is present
-    }
-
-    $(window).on('hashchange', function() {
-        var hash = window.location.hash;
+    const currentPath = window.location.pathname;
+    const hash = window.location.hash;
+    if (currentPath === '/membership-roster/') {
         if (hash) {
             activateTabByHash(hash);
+        } else {
+            archreactor_roster_active(); // Load active members by default if no hash is present
         }
-    });
 
+        $(window).on('hashchange', function() {
+            var hash = window.location.hash;
+            if (hash) {
+                activateTabByHash(hash);
+            }
+        });
+    }
 
     function activateTabByHash(hash) {
         var index = $tabs.find('a[href="' + hash + '"]').parent().index();

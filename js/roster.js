@@ -174,6 +174,9 @@ jQuery(document).ready(function($) {
     $('#refresh-rfid').on('click', function() {
         archreactor_roster_rfid();
     });
+    $('#add-otp').on('click', function() {
+        window.location.href = "/scripts/add-otp.php";
+    });
 
 
     const currentPath = window.location.pathname;

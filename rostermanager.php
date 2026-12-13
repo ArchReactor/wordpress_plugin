@@ -133,7 +133,7 @@ class ArchReactorRosterManager {
             return [
                 'id' => $row['id'],
                 'display_name' => $row['display_name'] . ' (' . $row['id'] . ')',
-                'sort_name' => $row['sort_name'] . ' (' . $row['id'] . ')',
+                'sort_name' => $row['sort_name'] . ' (<a href="/wp-admin/admin.php?page=CiviCRM&q=civicrm%2Fcontact%2Fview&reset=1&cid=' . $row['id'] . '">'. $row['id'] . '</a>)',
                 'good_standing' => $row['Volunteer.Volunteer_Hour_Good_Standing'] ? "Yes" : "No",
                 'membership_agreement' => $row['File_Uploads.Membership_Agreement_Initials'],
                 'liability_waiver' => $row['File_Uploads.Liability_Waiver_Initials'],
@@ -256,7 +256,7 @@ class ArchReactorRosterManager {
             return [
                 'id' => $row['id'],
                 'display_name' => $row['display_name'] . ' (' . $row['id'] . ')',
-                'sort_name' => $row['sort_name'] . ' (' . $row['id'] . ')',
+                'sort_name' => $row['sort_name'] . ' (<a href="/wp-admin/admin.php?page=CiviCRM&q=civicrm%2Fcontact%2Fview&reset=1&cid=' . $row['id'] . '">'. $row['id'] . '</a>)',
                 'membership_agreement' => $row['File_Uploads.Membership_Agreement_Initials'],
                 'liability_waiver' => $row['File_Uploads.Liability_Waiver_Initials'],
                 'email' => $row['email_primary.email'],
@@ -317,7 +317,7 @@ class ArchReactorRosterManager {
             return [
                 'id' => $row['id'],
                 'display_name' => $row['display_name'] . ' (' . $row['id'] . ')',
-                'sort_name' => $row['sort_name'] . ' (' . $row['id'] . ')',
+                'sort_name' => $row['sort_name'] . ' (<a href="/wp-admin/admin.php?page=CiviCRM&q=civicrm%2Fcontact%2Fview&reset=1&cid=' . $row['id'] . '">'. $row['id'] . '</a>)',
                 'membership_agreement' => $row['File_Uploads.Membership_Agreement_Initials'],
                 'liability_waiver' => $row['File_Uploads.Liability_Waiver_Initials'],
                 'email' => $row['email_primary.email'],
@@ -391,7 +391,7 @@ class ArchReactorRosterManager {
                         $contacts[] = [
                             'id' => $newmem_members[$n]['id'],
                             'display_name' => $newmem_members[$n]['display_name'] . ' (' . $newmem_members[$n]['id'] . ')',
-                            'sort_name' => $newmem_members[$n]['sort_name'] . ' (' . $newmem_members[$n]['id'] . ')',
+                            'sort_name' => $newmem_members[$n]['sort_name'] . ' (<a href="/wp-admin/admin.php?page=CiviCRM&q=civicrm%2Fcontact%2Fview&reset=1&cid=' . $newmem_members[$n]['id'] . '">'. $newmem_members[$n]['id'] . '</a>)',
                             'membership_agreement' => $newmem_members[$n]['File_Uploads.Membership_Agreement_Initials'],
                             'liability_waiver' => $newmem_members[$n]['File_Uploads.Liability_Waiver_Initials'],
                             'email' => $newmem_members[$n]['email_primary.email'],
@@ -440,11 +440,11 @@ class ArchReactorRosterManager {
             ->setLimit($nfails)
             ->execute();
         $activities = \Civi\Api4\Activity::get(FALSE)
-            ->addSelect('contact.sort_name', 'subject', 'activity_date_time')
+            ->addSelect('contact.sort_name', 'subject', 'activity_date_time', 'status_id')
             ->addJoin('Contact AS contact', 'LEFT', 'ActivityContact', ['contact.record_type_id', '=', 1]) //1 limits the contact to the Assignee
             ->addWhere('activity_date_time', '>', '-' . $nmonths . ' months')
             ->addWhere('activity_type_id', '=', 69) //69=RFID 
-            ->addWhere('status_id', '=', 2) //completed
+            ->addWhere('status_id', 'IN', [2, 9]) //completed, unlocked
             ->addOrderBy('activity_date_time', 'DESC')
             ->execute();
 
@@ -460,6 +460,10 @@ class ArchReactorRosterManager {
                 ];
             }, (array) $fails),
             'activities' => array_map(function($row) {
+                if($row['status_id'] === 9) { //unlocked is special, parse out the subject for a clean display
+                    $row['contact.sort_name'] = ltrim(strstr($row['subject'], " "));
+                    $row['subject'] = strtok($row['subject'], " ");
+                }
                 return [
                     'id' => $row['id'],
                     'name' => $row['contact.sort_name'],

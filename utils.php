@@ -47,4 +47,20 @@ class ArchReactorUtils {
 
         return ($yearsDiff * 12) + $monthsDiff;
     }
+
+    public static function membershipTypeSimplify($membership_type_id, $other)
+    {
+        if ($membership_type_id === 1 || $membership_type_id === 4) { //full or family membership
+            return "Full";
+        } else if ($membership_type_id === 2 || $membership_type_id === 5) { //supporting or supporting family membership
+            return "Supporting";
+        } else if ($membership_type_id === 3) { //assisted 
+            return "Assisted";
+        } else if ($membership_type_id === 6) { //household 
+            return "Household";
+        } else {
+            return $other;
+        }
+    }
+
 }

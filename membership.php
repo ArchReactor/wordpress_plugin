@@ -7,14 +7,113 @@ used from the Dashboard under Member Forms post type
 
 class ArchReactorMembership
 {
+    public const DASHBOARD_PAGE_SLUG = 'dashboard';
     public static function init()
     {
+        // 1. Add a rewrite rule to intercept requests to /membership-roster/
+        add_action('init', [__CLASS__, 'add_rewrite_rule']);
+        // Flush rewrite rules on activation so the user doesn't have to resave permalinks
+        register_activation_hook(__FILE__, [__CLASS__, 'flush_rewrites']);
+        // 2. Intercept the main query and inject a virtual WP_Post object
+        add_filter('the_posts', [__CLASS__, 'inject_virtual_post'], 10, 2);
+
         add_shortcode('archreactor_groups', [__CLASS__, 'render_groups']);
         add_shortcode('archreactor_status', [__CLASS__, 'render_status']);
         add_shortcode('archreactor_membershiprow', [__CLASS__, 'render_membership']);
         add_shortcode('archreactor_contrib', [__CLASS__, 'render_contrib']);
         add_shortcode('archreactor_hours', [__CLASS__, 'render_hours']);
         add_shortcode('archreactor_dashui', [__CLASS__, 'render_dashboard_ui']);
+
+        add_action('wp_enqueue_scripts', function () {
+            wp_enqueue_script('archreactor-dashboard', plugins_url('js/dashboard.js', __FILE__), ['jquery'], '1.3', true);
+            wp_enqueue_script('datatables-js', '//cdn.datatables.net/2.3.7/js/dataTables.min.js', array('jquery'));
+            wp_enqueue_style('datatables-style', '//cdn.datatables.net/2.3.7/css/dataTables.dataTables.min.css');
+
+            // wp_localize_script('archreactor-dashboard', 'archreactor_dashboard_vars', [
+            //     'ajaxurl' => admin_url('admin-ajax.php'),
+            //     'nonce' => wp_create_nonce('archreactor_roster_nonce')
+            // ]);
+        });
+    }
+
+        public static function add_rewrite_rule()
+    {
+        add_rewrite_rule('^' . self::DASHBOARD_PAGE_SLUG . '/?$', 'index.php?is_virtual_dashboard=1', 'top');
+        add_rewrite_tag('%is_virtual_dashboard%', '([^&]+)');
+    }
+    public static function flush_rewrites()
+    {
+        static::add_rewrite_rule();
+        flush_rewrite_rules();
+    }
+
+    public static function inject_virtual_post($posts, $wp_query)
+    {
+        // Only intercept if our custom rewrite query variable is present
+        if (!$wp_query->is_main_query() || !get_query_var('is_virtual_dashboard')  || !is_user_logged_in()) {
+            return $posts;
+        }
+
+        // Load the dynamic block markup from your render file
+        ob_start();
+        include plugin_dir_path(__FILE__) . 'templates/dashboard.php';
+        $block_markup = ob_get_clean();
+
+        // Create a mock post object in memory
+        $post = new WP_Post((object) array(
+            'ID' => -9998, // Arbitrary negative ID to avoid conflicts
+            'post_author' => 1,
+            'post_date' => current_time('mysql'),
+            'post_date_gmt' => current_time('mysql', 1),
+            'post_content' => $block_markup,
+            'post_title' => __('Dashboard', 'textdomain'),
+            'post_excerpt' => '',
+            'post_status' => 'publish',
+            'comment_status' => 'closed',
+            'ping_status' => 'closed',
+            'post_password' => '',
+            'post_name' => self::DASHBOARD_PAGE_SLUG,
+            'to_ping' => '',
+            'pinged' => '',
+            'post_modified' => current_time('mysql'),
+            'post_modified_gmt' => current_time('mysql', 1),
+            'post_content_filtered' => '',
+            'post_parent' => 0,
+            'guid' => home_url('/' . self::DASHBOARD_PAGE_SLUG . '/'),
+            'menu_order' => 0,
+            'post_type' => 'page',
+            'post_mime_type' => '',
+            'comment_count' => 0,
+            'filter' => 'raw',
+        ));
+
+        // Override internal query states so themes treat it as a standard page
+        $wp_query->post = $post;
+        $wp_query->posts = array($post);
+        $wp_query->post_count = 1;
+        $wp_query->found_posts = 1;
+        $wp_query->is_single = false;
+        $wp_query->is_preview = false;
+        $wp_query->is_page = true;
+        $wp_query->is_archive = false;
+        $wp_query->is_date = false;
+        $wp_query->is_year = false;
+        $wp_query->is_month = false;
+        $wp_query->is_day = false;
+        $wp_query->is_time = false;
+        $wp_query->is_author = false;
+        $wp_query->is_category = false;
+        $wp_query->is_tag = false;
+        $wp_query->is_tax = false;
+        $wp_query->is_search = false;
+        $wp_query->is_feed = false;
+        $wp_query->is_comment_feed = false;
+        $wp_query->is_trackback = false;
+        $wp_query->is_home = false;
+        $wp_query->is_privacy_policy = false;
+        $wp_query->is_404 = false;
+
+        return array($post);
     }
 
     public static function render_membership()
@@ -34,8 +133,8 @@ class ArchReactorMembership
                 'contact.display_name',
                 'contact_owner.display_name'
             )
-            ->addJoin('Contact AS contact', 'LEFT', ['contact.id', '=', 'contact_id'])
-            ->addJoin('Contact AS contact_owner', 'LEFT', ['contact_owner.id', '=', 'owner_membership_id.contact_id'])
+            ->addJoin('Contact AS contact', 'LEFT', NULL, ['contact.id', '=', 'contact_id'])
+            ->addJoin('Contact AS contact_owner', 'LEFT', NULL, ['contact_owner.id', '=', 'owner_membership_id.contact_id'])
             ->addWhere('contact_id', '=', $cid);
 
         $apiQuery->addOrderBy('end_date', 'ASC');
@@ -98,13 +197,13 @@ class ArchReactorMembership
         <?php
         } else {
         ?>
-            <table class="civicrm-ux-membership alignwide">
-                <tr>
+            <table id="volunteerhours" class="civicrm-ux-membership alignwide">
+                <thead>
                     <th>Activity Date</th>
                     <th>Activity</th>
                     <th>Time Completed</th>
                     <th>Details</th>
-                </tr>
+                </thead>
                 <?php
                 $totalminutes = 0;
                 foreach ($hours as $event) {
@@ -162,13 +261,13 @@ class ArchReactorMembership
         <?php
         } else {
         ?>
-            <table class="civicrm-ux-membership alignwide">
-                <tr>
+            <table id="membercontrib"class="civicrm-ux-membership alignwide">
+                <thead>
                     <th>Total Amount</th>
                     <th>Financial Type</th>
                     <th>Date Received</th>
                     <th>Status</th>
-                </tr>
+                </thead>
                 <?php
                 foreach ($contrib as $c) {
                     if (!empty($c['receive_date'])) {
@@ -179,7 +278,7 @@ class ArchReactorMembership
                 ?>
 
                     <tr>
-                        <td>$<?php echo number_format((float)($c['total_amount']), 2); ?> hours</td>
+                        <td>$<?php echo number_format((float)($c['total_amount']), 2); ?></td>
                         <td><?php echo $c['financial_type_id:name']; ?></td>
                         <td><?php echo $formattedDate; ?></td>
                         <td><?php echo $c['contribution_status_id:name']; ?></td>
@@ -243,7 +342,7 @@ class ArchReactorMembership
 
         $contacts = \Civi\Api4\Contact::get(FALSE)
             ->addSelect('File_Uploads.Liability_Waiver_Initials', 'File_Uploads.Membership_Agreement_Initials', 'Volunteer.Volunteer_Hour_Good_Standing', 'membership.end_date')
-            ->addJoin('Membership AS membership', 'LEFT', ['id', '=', $cid], ['membership.status_id', 'IN', [1, 2, 3]])
+            ->addJoin('Membership AS membership', 'LEFT', NULL, ['id', '=', $cid], ['membership.status_id', 'IN', [1, 2, 3]])
             ->addWhere('id', '=', $cid)
             ->addOrderBy('membership.end_date', 'DESC')
             ->execute();

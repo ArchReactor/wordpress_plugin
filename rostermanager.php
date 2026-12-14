@@ -158,7 +158,7 @@ class ArchReactorRosterManager {
 
         $all_activities = \Civi\Api4\Activity::get(FALSE)
             ->addSelect('activity_contact.contact_id', 'SUM(CiviVolunteer.Time_Completed_Minutes) AS total_minutes')
-            ->addJoin('ActivityContact AS activity_contact', 'LEFT', ['id', '=', 'activity_contact.activity_id'])
+            ->addJoin('ActivityContact AS activity_contact', 'LEFT', NULL, ['id', '=', 'activity_contact.activity_id'])
             ->addWhere('status_id', '=', 2) //2=Completed
             ->addWhere('activity_date_time', '>', '-1 year')
             ->addWhere('activity_type_id', '=', 55) //55=Volunteer
@@ -405,7 +405,7 @@ class ArchReactorRosterManager {
             }
         }
 
-        usort($contacts, fn($a, $b) => $b['id'] > $a['id']); 
+        usort($contacts, fn($a, $b) => $b['id'] <=> $a['id']); 
         $date = new \DateTime();
         return [
             'newmem' => $contacts,

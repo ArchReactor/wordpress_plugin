@@ -19,7 +19,7 @@ class ArchReactorRosterManager {
         add_action('wp_ajax_archreactor_roster_newmem', [__CLASS__, 'newmem_json']);
         add_action('wp_ajax_archreactor_roster_rfid', [__CLASS__, 'rfid_json']);
         add_action('wp_enqueue_scripts', function() {
-            wp_enqueue_script('archreactor-roster', plugins_url('js/roster.js', __FILE__), ['jquery'], '1.1', true);
+            wp_enqueue_script('archreactor-roster', plugins_url('js/roster.js', __FILE__), ['jquery'], '1.3', true);
             wp_enqueue_script( 'datatables-js', '//cdn.datatables.net/2.3.7/js/dataTables.min.js', array( 'jquery' ) );
             wp_enqueue_style( 'datatables-style', '//cdn.datatables.net/2.3.7/css/dataTables.dataTables.min.css' );
     

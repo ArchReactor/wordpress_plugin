@@ -71,8 +71,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
         <div id="rfid">
             <p>
-                <a href="/scripts/updatelocks.php" data-type="link" data-id="/scripts/updatelocks.php" rel="noreferrer noopener">Update Lockouts (now works remote via restricted tunnel)</a>
-                &nbsp; <button id="refresh-rfid" type="button">Refresh</button> &nbsp; <button id="add-otp" type="button">Add Front Door Pin</button>
+                <button id="update-locks" type="button">Update Lockouts</button>
+                &nbsp; <button id="refresh-rfid" type="button">Refresh Logs</button> 
+                &nbsp; <button id="add-otp" type="button">Add Front Door Pin</button>
             </p>
 
             <div>

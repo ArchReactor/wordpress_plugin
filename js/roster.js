@@ -177,6 +177,9 @@ jQuery(document).ready(function($) {
     $('#add-otp').on('click', function() {
         window.location.href = "/scripts/add-otp.php";
     });
+    $('#update-locks').on('click', function() {
+        window.location.href = "/scripts/updatelocks.php";
+    });
 
 
     const currentPath = window.location.pathname;
@@ -380,7 +383,7 @@ jQuery(document).ready(function($) {
                     $('#rfid_nfails').text(response.data.numfails);
                     $('#rfid_nmonths').text(response.data.nummonths);
                 }
-                $('#refresh-rfid').prop('disabled', false).text('Refresh');
+                $('#refresh-rfid').prop('disabled', false).text('Refresh Logs');
             },
             error: function(xhr) {
                 if (xhr.status === 403) {
@@ -388,7 +391,7 @@ jQuery(document).ready(function($) {
                 } else {
                     console.error("Another error occurred: " + xhr.status);
                 }
-                $('#refresh-rfid').prop('disabled', false).text('Refresh');
+                $('#refresh-rfid').prop('disabled', false).text('Refresh Logs');
             }
         });
     }

@@ -5,7 +5,7 @@ class ArchReactorRosterManager
     public const ROSTER_PAGE_SLUG = 'membership-roster';
     public static function init()
     {
-
+        // 1. Add a rewrite rule to intercept requests to /membership-roster/
         add_action('init', [__CLASS__, 'add_rewrite_rule']);
         // Flush rewrite rules on activation so the user doesn't have to resave permalinks
         register_activation_hook(__FILE__, [__CLASS__, 'flush_rewrites']);
@@ -42,7 +42,7 @@ class ArchReactorRosterManager
 
     public static function inject_virtual_post($posts, $wp_query)
     {
-        // Only intercept if our custom rewrite query variable is present
+        // Only intercept if our custom rewrite query variable is present and member has permission to manage memberships
         if (!$wp_query->is_main_query() || !get_query_var('is_virtual_roster') || !current_user_can('membership-management')) {
             return $posts;
         }

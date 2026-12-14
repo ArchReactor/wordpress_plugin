@@ -7,184 +7,184 @@ var $rfidFailTable;
 var $rfidTable;
 
 jQuery(document).ready(function($) {
-    $tabs = $('#archreactor-roster').tabs({
-        // Triggered every time a new tab is activated
-        activate: function(event, ui) {
-            // ui.newTab is the list item (<li>), ui.newTab.find('a') gets the anchor
-            var hash = ui.newTab.find('a').attr('href');
-            
-            // Update the URL hash without triggering a page jump
-            if (history.pushState) {
-                history.pushState(null, null, hash);
-            } else {
-                window.location.hash = hash; // Fallback for very old browsers
-            }
-            activateTabByHash(hash); // Call the function to handle tab activation
-        }
-    });
-
-    $('#rosteractive').addClass("cell-border").addClass("compact").addClass("stripe");
-    $activeTable = $('#rosteractive').DataTable({
-        paging: false,
-        searching: false,
-        ordering: false,
-        layout: {
-            bottomStart: null,
-        },
-        columnDefs: [
-            { className: "dt-nowrap", "targets": [ 0, 1, 2 ] }
-        ],
-        columns: [
-            { title: 'Member', data: 'sort_name' },
-            { title: 'Membership', data: 'membership_type' },
-            { title: 'End Date', data: 'end_date' },
-            { title: 'Required Hours', data: 'required_hours' },
-            { title: 'Volunteer Hours', data: 'total_hours' },
-            { title: 'Volunteer Standing', data: 'good_standing' },
-            { title: 'Member Agreement', data: 'membership_agreement' },
-            { title: 'Liability Waiver', data: 'liability_waiver' },
-            { title: 'Auto Pay', data: 'recurring' }
-        ],
-    });
-    $('#refresh-active').on('click', function() {
-        archreactor_roster_active();
-    });
-
-    $('#rosterexpired').addClass("cell-border").addClass("compact").addClass("stripe");
-    $expiredTable = $('#rosterexpired').DataTable({
-        paging: false,
-        searching: false,
-        ordering: false,
-        layout: {
-            bottomStart: null,
-        },
-        columnDefs: [
-            { className: "dt-nowrap", "targets": [ 2, 3 ] }
-        ],
-        columns: [
-            { title: 'Member', data: 'sort_name' },
-            { title: 'Email', data: 'email' },
-            { title: 'Membership', data: 'membership_type' },
-            { title: 'End Date', data: 'end_date' },
-            { title: 'Member Agreement', data: 'membership_agreement' },
-            { title: 'Liability Waiver', data: 'liability_waiver' },
-            { title: 'Attended Orientation', data: 'orientation' }
-        ],
-    });
-    $('#refresh-expired').on('click', function() {
-        archreactor_roster_expired();
-    });
-
-    $('#rostergrace').addClass("cell-border").addClass("compact").addClass("stripe");
-    $graceTable = $('#rostergrace').DataTable({
-        paging: false,
-        searching: false,
-        ordering: false,
-        layout: {
-            bottomStart: null,
-        },
-        columnDefs: [
-            { className: "dt-nowrap", "targets": [ 0,1,2 ] }
-        ],
-        columns: [
-            { title: 'Member', data: 'sort_name' },
-            { title: 'Email', data: 'email' },
-            { title: 'Membership', data: 'membership_type' },
-            { title: 'End Date', data: 'end_date' },
-            { title: 'Member Agreement', data: 'membership_agreement' },
-            { title: 'Liability Waiver', data: 'liability_waiver' },
-            { title: 'Attended Orientation', data: 'orientation' }
-        ],
-    });
-    $('#refresh-grace').on('click', function() {
-        archreactor_roster_grace();
-    });
-
-    $('#rosternewmem').addClass("cell-border").addClass("compact").addClass("stripe");
-    $newMemTable = $('#rosternewmem').DataTable({
-        paging: false,
-        searching: false,
-        ordering: false,
-        layout: {
-            bottomStart: null,
-        },
-        columnDefs: [
-            { className: "dt-nowrap", "targets": [ 0,1,2, 3 ] },
-            { "targets": -1, data: null, //uses full row data
-                render: function (data, type, row) {
-                    if (row.emailed_date !== '') {
-                        return '<span>' + row.emailed_date + '</span>';
-                    } else if(row.orientation) {
-                        return '<input type="checkbox" name="email[]" value="' + row.email + '" class="row-checkbox">';
-                    } else {
-                        return '<input type="checkbox" name="email[]" value="' + row.email + '" checked="checked" class="row-checkbox">';
-                    }
-                }
-            }
-        ],
-        columns: [
-            { title: 'Member', data: 'sort_name' },
-            { title: 'Email', data: 'email' },
-            { title: 'Membership', data: 'membership_type' },
-            { title: 'Join Date', data: 'join_date' },
-            { title: 'Member Agreement', data: 'membership_agreement' },
-            { title: 'Liability Waiver', data: 'liability_waiver' },
-            { title: 'Attended Orientation', data: 'orientation' },
-            { title: 'Send Email' }
-        ],
-    });
-    $('#refresh-newmem').on('click', function() {
-        archreactor_roster_newmem();
-    });
-
-    $('#rosterrfidfail').addClass("cell-border").addClass("compact").addClass("stripe");
-    $rfidFailTable = $('#rosterrfidfail').DataTable({
-        paging: false,
-        searching: false,
-        ordering: false,
-        layout: {
-            bottomStart: null,
-        },
-        columnDefs: [
-            { className: "dt-nowrap", "targets": [ 1 ] }
-        ],
-        columns: [
-            { title: 'Lockout and failed card ID', data: 'subject' },
-            { title: 'Date Time', data: 'activity_date_time' },
-        ],
-    });
-
-    $('#rosterrfid').addClass("cell-border").addClass("compact").addClass("stripe");
-    $rfidTable = $('#rosterrfid').DataTable({
-        paging: false,
-        searching: false,
-        ordering: false,
-        layout: {
-            bottomStart: null,
-        },
-        columnDefs: [
-            { className: "dt-nowrap", "targets": [ 0, 2 ] }
-        ],
-        columns: [
-            { title: 'Member', data: 'name' },
-            { title: 'Lockout', data: 'subject' },
-            { title: 'Date Time', data: 'activity_date_time' },
-        ],
-    });
-    $('#refresh-rfid').on('click', function() {
-        archreactor_roster_rfid();
-    });
-    $('#add-otp').on('click', function() {
-        window.location.href = "/scripts/add-otp.php";
-    });
-    $('#update-locks').on('click', function() {
-        window.location.href = "/scripts/updatelocks.php";
-    });
-
-
     const currentPath = window.location.pathname;
     const hash = window.location.hash;
     if (currentPath === '/membership-roster/') {
+        $tabs = $('#archreactor-roster').tabs({
+            // Triggered every time a new tab is activated
+            activate: function(event, ui) {
+                // ui.newTab is the list item (<li>), ui.newTab.find('a') gets the anchor
+                var hash = ui.newTab.find('a').attr('href');
+                
+                // Update the URL hash without triggering a page jump
+                if (history.pushState) {
+                    history.pushState(null, null, hash);
+                } else {
+                    window.location.hash = hash; // Fallback for very old browsers
+                }
+                activateTabByHash(hash); // Call the function to handle tab activation
+            }
+        });
+
+        $('#rosteractive').addClass("cell-border").addClass("compact").addClass("stripe");
+        $activeTable = $('#rosteractive').DataTable({
+            paging: false,
+            searching: false,
+            ordering: false,
+            layout: {
+                bottomStart: null,
+            },
+            columnDefs: [
+                { className: "dt-nowrap", "targets": [ 0, 1, 2 ] }
+            ],
+            columns: [
+                { title: 'Member', data: 'sort_name' },
+                { title: 'Membership', data: 'membership_type' },
+                { title: 'End Date', data: 'end_date' },
+                { title: 'Required Hours', data: 'required_hours' },
+                { title: 'Volunteer Hours', data: 'total_hours' },
+                { title: 'Volunteer Standing', data: 'good_standing' },
+                { title: 'Member Agreement', data: 'membership_agreement' },
+                { title: 'Liability Waiver', data: 'liability_waiver' },
+                { title: 'Auto Pay', data: 'recurring' }
+            ],
+        });
+        $('#refresh-active').on('click', function() {
+            archreactor_roster_active();
+        });
+
+        $('#rosterexpired').addClass("cell-border").addClass("compact").addClass("stripe");
+        $expiredTable = $('#rosterexpired').DataTable({
+            paging: false,
+            searching: false,
+            ordering: false,
+            layout: {
+                bottomStart: null,
+            },
+            columnDefs: [
+                { className: "dt-nowrap", "targets": [ 2, 3 ] }
+            ],
+            columns: [
+                { title: 'Member', data: 'sort_name' },
+                { title: 'Email', data: 'email' },
+                { title: 'Membership', data: 'membership_type' },
+                { title: 'End Date', data: 'end_date' },
+                { title: 'Member Agreement', data: 'membership_agreement' },
+                { title: 'Liability Waiver', data: 'liability_waiver' },
+                { title: 'Attended Orientation', data: 'orientation' }
+            ],
+        });
+        $('#refresh-expired').on('click', function() {
+            archreactor_roster_expired();
+        });
+
+        $('#rostergrace').addClass("cell-border").addClass("compact").addClass("stripe");
+        $graceTable = $('#rostergrace').DataTable({
+            paging: false,
+            searching: false,
+            ordering: false,
+            layout: {
+                bottomStart: null,
+            },
+            columnDefs: [
+                { className: "dt-nowrap", "targets": [ 0,1,2 ] }
+            ],
+            columns: [
+                { title: 'Member', data: 'sort_name' },
+                { title: 'Email', data: 'email' },
+                { title: 'Membership', data: 'membership_type' },
+                { title: 'End Date', data: 'end_date' },
+                { title: 'Member Agreement', data: 'membership_agreement' },
+                { title: 'Liability Waiver', data: 'liability_waiver' },
+                { title: 'Attended Orientation', data: 'orientation' }
+            ],
+        });
+        $('#refresh-grace').on('click', function() {
+            archreactor_roster_grace();
+        });
+
+        $('#rosternewmem').addClass("cell-border").addClass("compact").addClass("stripe");
+        $newMemTable = $('#rosternewmem').DataTable({
+            paging: false,
+            searching: false,
+            ordering: false,
+            layout: {
+                bottomStart: null,
+            },
+            columnDefs: [
+                { className: "dt-nowrap", "targets": [ 0,1,2, 3 ] },
+                { "targets": -1, data: null, //uses full row data
+                    render: function (data, type, row) {
+                        if (row.emailed_date !== '') {
+                            return '<span>' + row.emailed_date + '</span>';
+                        } else if(row.orientation) {
+                            return '<input type="checkbox" name="email[]" value="' + row.email + '" class="row-checkbox">';
+                        } else {
+                            return '<input type="checkbox" name="email[]" value="' + row.email + '" checked="checked" class="row-checkbox">';
+                        }
+                    }
+                }
+            ],
+            columns: [
+                { title: 'Member', data: 'sort_name' },
+                { title: 'Email', data: 'email' },
+                { title: 'Membership', data: 'membership_type' },
+                { title: 'Join Date', data: 'join_date' },
+                { title: 'Member Agreement', data: 'membership_agreement' },
+                { title: 'Liability Waiver', data: 'liability_waiver' },
+                { title: 'Attended Orientation', data: 'orientation' },
+                { title: 'Send Email' }
+            ],
+        });
+        $('#refresh-newmem').on('click', function() {
+            archreactor_roster_newmem();
+        });
+
+        $('#rosterrfidfail').addClass("cell-border").addClass("compact").addClass("stripe");
+        $rfidFailTable = $('#rosterrfidfail').DataTable({
+            paging: false,
+            searching: false,
+            ordering: false,
+            layout: {
+                bottomStart: null,
+            },
+            columnDefs: [
+                { className: "dt-nowrap", "targets": [ 1 ] }
+            ],
+            columns: [
+                { title: 'Lockout and failed card ID', data: 'subject' },
+                { title: 'Date Time', data: 'activity_date_time' },
+            ],
+        });
+
+        $('#rosterrfid').addClass("cell-border").addClass("compact").addClass("stripe");
+        $rfidTable = $('#rosterrfid').DataTable({
+            paging: false,
+            searching: false,
+            ordering: false,
+            layout: {
+                bottomStart: null,
+            },
+            columnDefs: [
+                { className: "dt-nowrap", "targets": [ 0, 2 ] }
+            ],
+            columns: [
+                { title: 'Member', data: 'name' },
+                { title: 'Lockout', data: 'subject' },
+                { title: 'Date Time', data: 'activity_date_time' },
+            ],
+        });
+        $('#refresh-rfid').on('click', function() {
+            archreactor_roster_rfid();
+        });
+        $('#add-otp').on('click', function() {
+            window.location.href = "/scripts/add-otp.php";
+        });
+        $('#update-locks').on('click', function() {
+            window.location.href = "/scripts/updatelocks.php";
+        });
+
+
         if (hash) {
             activateTabByHash(hash);
         } else {

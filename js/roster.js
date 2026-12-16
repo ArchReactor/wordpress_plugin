@@ -115,12 +115,13 @@ jQuery(document).ready(function($) {
                 { className: "dt-nowrap", "targets": [ 0,1,2, 3 ] },
                 { "targets": -1, data: null, //uses full row data
                     render: function (data, type, row) {
+                        var onboard = '/civicrm/onboarding/#?Contact1=' + row.id;
                         if (row.emailed_date !== '') {
-                            return '<span>' + row.emailed_date + '</span>';
+                            return '<span>' + row.emailed_date + '</span> &nbsp;/&nbsp;<a href="' + onboard + '">Onboard</a>';
                         } else if(row.orientation) {
-                            return '<input type="checkbox" name="email[]" value="' + row.email + '" class="row-checkbox">';
+                            return '<input type="checkbox" name="email[]" value="' + row.email + '" class="row-checkbox"> &nbsp;/&nbsp;<a href="' + onboard + '">Onboard</a>';
                         } else {
-                            return '<input type="checkbox" name="email[]" value="' + row.email + '" checked="checked" class="row-checkbox">';
+                            return '<input type="checkbox" name="email[]" value="' + row.email + '" checked="checked" class="row-checkbox"> &nbsp;/&nbsp;<a href="' + onboard + '">Onboard</a>';
                         }
                     }
                 }
@@ -133,7 +134,7 @@ jQuery(document).ready(function($) {
                 { title: 'Member Agreement', data: 'membership_agreement' },
                 { title: 'Liability Waiver', data: 'liability_waiver' },
                 { title: 'Attended Orientation', data: 'orientation' },
-                { title: 'Send Email' }
+                { title: 'Send Email/Onboard', data: null }
             ],
         });
         $('#refresh-newmem').on('click', function() {

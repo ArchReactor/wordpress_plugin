@@ -82,23 +82,24 @@ if ( ! defined( 'ABSPATH' ) ) {
         padding: 4px 10px 4px 5px;
     }
 
-/* 1. Force the main tabs container to expand past the screen width */
-.ui-tabs {
-    display: inline-block;
-    min-width: 100%; /* Ensures it still looks normal if there are few tabs */
-}
+    /* 1. Force the main tabs container to expand past the screen width */
+    .ui-tabs {
+        display: inline-block;
+        min-width: 100%; /* Ensures it still looks normal if there are few tabs */
+    }
 
-/* 2. Keep the tab list on a single line and remove its internal scrollbar */
-.ui-tabs .ui-tabs-nav {
-    white-space: nowrap;
-    overflow: visible; /* Prevents an internal container scrollbar */
-}
+    /* 2. Keep the tab list on a single line and remove its internal scrollbar */
+    .ui-tabs .ui-tabs-nav {
+        white-space: nowrap;
+        overflow: visible; /* Prevents an internal container scrollbar */
+    }
 
-/* 3. Convert floats to inline-blocks so they respect 'nowrap' */
-.ui-tabs .ui-tabs-nav li {
-    display: inline-block;
-    float: none;
-    vertical-align: bottom;
-}</style>
+    /* 3. Convert floats to inline-blocks so they respect 'nowrap' */
+    .ui-tabs .ui-tabs-nav li {
+        display: inline-block;
+        float: none;
+        vertical-align: bottom;
+    }
+</style>
 
 <!-- /wp:html -->

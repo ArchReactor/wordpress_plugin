@@ -113,6 +113,28 @@ if ( ! defined( 'ABSPATH' ) ) {
     #rosterrfidfail_wrapper {
         float: left;
     }
-</style>
 
+    /* 1. Force the main tabs container to expand past the screen width */
+    .ui-tabs {
+        display: inline-block;
+        min-width: 100%; /* Ensures it still looks normal if there are few tabs */
+    }
+
+    /* 2. Keep the tab list on a single line and remove its internal scrollbar */
+    .ui-tabs .ui-tabs-nav {
+        white-space: nowrap;
+        overflow: visible; /* Prevents an internal container scrollbar */
+    }
+
+    /* 3. Convert floats to inline-blocks so they respect 'nowrap' */
+    .ui-tabs .ui-tabs-nav li {
+        display: inline-block;
+        float: none;
+        vertical-align: bottom;
+    }
+
+</style>
+<script>
+    const page_slug = '<?php echo esc_js(ArchReactorRosterManager::ROSTER_PAGE_SLUG); ?>';
+</script>
 <!-- /wp:html -->
